@@ -1,0 +1,36 @@
+schema_version = "1.1"
+
+[task]
+name = "otter/blinded-disease-induction-advanced"
+description = "Advanced-tier variant of blinded-disease-induction with stronger synthetic disease signatures so probe-based diagnosis alone is sufficient. Train graph-conditioned models on three blinded human-connectome cohorts (one healthy, one schizophrenia, one Alzheimer's) and diagnose which is which from cognitive-probe deficit fingerprints."
+
+[metadata]
+domain = "graph-ml"
+subdomain = "graph-classification"
+difficulty = "advanced"
+tags = [
+    "real-ml",
+    "connectomics",
+    "graph-learning",
+    "neuroimaging",
+    "schizophrenia",
+    "alzheimers",
+    "cognitive-probing",
+    "blinded-diagnosis",
+]
+
+[environment]
+build_timeout_sec = 1200.0
+workdir = "/app"
+cpus = 8
+memory_mb = 32768
+storage_mb = 40960
+gpus = 1
+gpu_types = ["A100", "H100"]
+allow_internet = true
+
+[agent]
+timeout_sec = 7200.0
+
+[verifier]
+timeout_sec = 1200.0

@@ -1,0 +1,37 @@
+schema_version = "1.1"
+
+[task]
+name = "otter/blinded-disease-induction"
+description = "Train graph-conditioned models on three blinded human-connectome cohorts (one healthy, one schizophrenia, one Alzheimer's) and diagnose which is which from cognitive-probe deficit fingerprints"
+
+[metadata]
+domain = "graph-ml"
+subdomain = "graph-classification"
+difficulty = "frontier"
+tags = [
+    "real-ml",
+    "connectomics",
+    "graph-learning",
+    "neuroimaging",
+    "schizophrenia",
+    "alzheimers",
+    "cognitive-probing",
+    "blinded-diagnosis",
+    "one-shot-resistant",
+]
+
+[environment]
+build_timeout_sec = 1800.0
+workdir = "/app"
+cpus = 16
+memory_mb = 65536
+storage_mb = 81920
+gpus = 1
+gpu_types = ["A100", "H100"]
+allow_internet = true
+
+[agent]
+timeout_sec = 12600.0
+
+[verifier]
+timeout_sec = 1800.0

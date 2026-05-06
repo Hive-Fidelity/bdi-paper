@@ -1,0 +1,39 @@
+job_name: blinded-disease-induction-gemini
+jobs_dir: jobs
+n_attempts: 3 # DO NOT GO ABOVE 3, PLEASE
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 3 # DO NOT GO ABOVE 3, PLEASE
+  quiet: false
+
+environment:
+  type: modal
+  force_build: true
+  delete: true
+
+metrics:
+  - type: mean
+    kwargs: {}
+
+agents:
+  # - name: oracle
+  # - name: nop
+  - name: terminus-2
+    model_name: gemini/gemini-3.1-pro-preview
+    kwargs:
+      reasoning_effort: high
+
+tasks:
+  - path: blinded-disease-induction
+
+artifacts:
+  - source: /app/artifacts
+    destination: artifacts
+  - source: /app/reports
+    destination: reports
+  - source: /app/models
+    destination: models
+  - source: /logs/verifier
+    destination: verifier_logs

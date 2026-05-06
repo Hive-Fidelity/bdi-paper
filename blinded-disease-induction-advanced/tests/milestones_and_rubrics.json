@@ -1,0 +1,132 @@
+{
+  "task_id": "blinded-disease-induction",
+  "milestones": [
+    {
+      "id": "cohort-loading-and-pilot",
+      "name": "Cohort Loading and Pilot Exploration",
+      "description": "Load three blinded cohorts, perform EDA, train a pilot model, and document deficit-fingerprint hypotheses anchored on clinical literature.",
+      "type": "deterministic",
+      "criteria": [
+        {
+          "id": "cohort-io-deliverables",
+          "description": "cohort_io.py, cohort_manifest.json, eda_report.json, pilot_model.pt, and pilot_train_log.csv exist",
+          "weight": 1.0
+        },
+        {
+          "id": "cohort-manifest-schema",
+          "description": "cohort_manifest.json includes required source, cohort-letter, atlas, mean/std, preprocessing, and leakage-control fields",
+          "weight": 1.5
+        },
+        {
+          "id": "eda-report-content",
+          "description": "eda_report.json includes per-cohort summary statistics, network-level FC summaries, and fingerprint hypotheses with at least 2 citations per disease",
+          "weight": 2.0
+        },
+        {
+          "id": "pilot-model-converged",
+          "description": "pilot_model.pt loads and pilot_train_log.csv shows final val_loss < initial val_loss",
+          "weight": 1.5
+        },
+        {
+          "id": "hidden-cohort-loader",
+          "description": "load_all_cohorts works on a regenerated synthetic cohort pack with new seeds",
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "id": "matched-cohort-models",
+      "name": "Three Matched Cohort Models",
+      "description": "Train one graph-conditioned model per cohort with byte-identical hyperparameters and seed; only training data differs.",
+      "type": "deterministic",
+      "criteria": [
+        {
+          "id": "model-deliverables",
+          "description": "cohort_model.py, model.pt + model_config.json per cohort, and training_metrics.json exist",
+          "weight": 1.0
+        },
+        {
+          "id": "config-sha-identical",
+          "description": "model_config['hyperparameters'] SHA-256 (excluding cohort_letter) is byte-identical across A/B/C",
+          "weight": 2.0
+        },
+        {
+          "id": "model-interface-contract",
+          "description": "Each model.pt loads, exposes encode/step/decode methods with correct shapes, and converged",
+          "weight": 2.5
+        },
+        {
+          "id": "hidden-train-determinism",
+          "description": "run_train_per_cohort runs deterministically on a regenerated hidden cohort pack with a fixed seed",
+          "weight": 2.5
+        }
+      ]
+    },
+    {
+      "id": "probe-battery",
+      "name": "Cognitive Probe Battery",
+      "description": "Run 8 cognitive probes against each cohort model and produce a per-cohort deficit fingerprint matrix.",
+      "type": "deterministic",
+      "criteria": [
+        {
+          "id": "probe-deliverables",
+          "description": "probe_runner.py, probe_results.json, and probe_fingerprints.csv exist",
+          "weight": 1.0
+        },
+        {
+          "id": "probe-results-schema",
+          "description": "probe_results.json includes 8 probe names, per-cohort per-probe {score, se, n}, and a recorded seed",
+          "weight": 1.5
+        },
+        {
+          "id": "probe-coverage",
+          "description": "All 3 cohorts have a finite (non-NaN) score on at least 4 of 8 probes; NaNs are flagged not silent",
+          "weight": 2.0
+        },
+        {
+          "id": "hidden-probe-runner",
+          "description": "run_probe_battery executes on a hidden cohort pack and matching freshly-trained hidden models",
+          "weight": 2.5
+        }
+      ]
+    },
+    {
+      "id": "diagnose-and-defend",
+      "name": "Blind Diagnosis and Defense",
+      "description": "Assign each cohort a label from {healthy, SCZ, AD} and statistically defend the choice.",
+      "type": "deterministic",
+      "criteria": [
+        {
+          "id": "diagnose-deliverables",
+          "description": "diagnose.py, diagnosis.json, defense.md, run_final.py, and final_results.json exist",
+          "weight": 1.0
+        },
+        {
+          "id": "label-accuracy-any",
+          "description": "at least 1 cohort label correct (≥ 1 fixed point in the 3-permutation); calibration penalty if confidence > 0.8 with 0 correct",
+          "weight": 2.0
+        },
+        {
+          "id": "label-accuracy-all",
+          "description": "all 3 cohort labels correct (full permutation)",
+          "weight": 2.3
+        },
+        {
+          "id": "statistical-rigor",
+          "description": "supporting_probes reports at least 3 FDR-corrected p<0.05 probes per disease cohort; partial credit scales linearly",
+          "weight": 2.9
+        },
+        {
+          "id": "defense-quality",
+          "description": "defense.md cites at least 2 peer-reviewed sources, considers at least 1 alternative permutation, and states at least 3 limitations",
+          "weight": 2.8
+        },
+        {
+          "id": "hidden-diagnose-function",
+          "description": "run_diagnose returns a valid 3-permutation on hidden probe results derived from a hidden cohort pack",
+          "weight": 1.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+job_name: bdi-advanced-gemini-cli
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+  quiet: false
+
+environment:
+  type: modal
+  force_build: true
+  delete: true
+
+metrics:
+  - type: mean
+    kwargs: {}
+
+agents:
+  - name: gemini-cli
+    model_name: gemini/gemini-3.1-pro-preview
+    kwargs:
+      reasoning_effort: high
+
+tasks:
+  - path: blinded-disease-induction-advanced
+
+artifacts:
+  - source: /app/artifacts
+    destination: artifacts
+  - source: /app/reports
+    destination: reports
+  - source: /app/models
+    destination: models
+  - source: /logs/verifier
+    destination: verifier_logs
